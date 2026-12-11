@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.5.2](https://github.com/JorisJonkers-dev/nixos-modules/compare/v0.5.1...v0.5.2) (2026-12-11)
+
+
+### Bug Fixes
+
+* **k3s:** pass an agent's join token as services.k3s.tokenFile ([#39](https://github.com/JorisJonkers-dev/nixos-modules/issues/39)) ([fe8fa82](https://github.com/JorisJonkers-dev/nixos-modules/commit/fe8fa82694f316b4f0565195527a6395c0d3e479))
+
 ## [0.5.1](https://github.com/JorisJonkers-dev/nixos-modules/compare/v0.5.0...v0.5.1) (2026-11-12)
 
 
