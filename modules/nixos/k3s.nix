@@ -18,9 +18,10 @@
   labelFlags = lib.mapAttrsToList (name: value: "--node-label=${name}=${value}") cfg.nodeLabels;
   taintFlags = map (taint: "--node-taint=${taint}") cfg.nodeTaints;
   flannelFlags = lib.optional (cfg.flannelInterface != null) "--flannel-iface=${cfg.flannelInterface}";
-  agentFlags =
-    lib.optionals (cfg.joinTokenFile != null) ["--token-file=${cfg.joinTokenFile}"]
-    ++ cfg.agentExtraFlags;
+  # The join token goes through services.k3s.tokenFile (below), which passes
+  # --token-file itself; a flag of our own left nixpkgs warning that an agent
+  # has no token.
+  agentFlags = cfg.agentExtraFlags;
   serverFlags = cfg.serverExtraFlags;
   interfaceWaitScript = ''
     attempt=0
@@ -144,6 +145,10 @@ in {
 
     (lib.mkIf (cfg.role != null) {
       services.k3s.role = cfg.role;
+    })
+
+    (lib.mkIf (isAgent && cfg.joinTokenFile != null) {
+      services.k3s.tokenFile = cfg.joinTokenFile;
     })
 
     (lib.mkIf (isAgent && cfg.apiServerEndpoint != null) {

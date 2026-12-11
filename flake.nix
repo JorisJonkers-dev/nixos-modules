@@ -312,6 +312,36 @@
           module-fixture = pkgs.runCommand "nixos-modules-module-fixture" {} ''
             printf '%s\n' '${fixtureDrvPath}' > "$out"
           '';
+          # An agent's join token reaches k3s through services.k3s.tokenFile, so
+          # nixpkgs sees it (no "token ... should be set" warning) and passes
+          # --token-file exactly once.
+          k3s-agent-token = let
+            agent = lib.nixosSystem {
+              inherit system;
+              modules = [
+                self.nixosModules.k3s
+                {
+                  boot.loader.grub.enable = false;
+                  fileSystems."/".device = "k3s-agent-fixture-root";
+                  fileSystems."/".fsType = "ext4";
+                  system.stateVersion = "25.05";
+                  platformBlueprints.k3s = {
+                    enable = true;
+                    role = "agent";
+                    apiServerEndpoint = "https://k3s-server.fixture:6443";
+                    joinTokenFile = "/run/fixture/k3s/agent-token";
+                  };
+                }
+              ];
+            };
+            cfg = agent.config;
+            tokenWarnings = lib.filter (lib.hasInfix "token") cfg.warnings;
+            tokenFlags = lib.filter (lib.hasPrefix "--token-file") cfg.services.k3s.extraFlags;
+          in
+            assert lib.assertMsg (cfg.services.k3s.tokenFile == "/run/fixture/k3s/agent-token") "the agent's join token must be services.k3s.tokenFile";
+            assert lib.assertMsg (tokenFlags == []) "the agent must not pass --token-file as an extra flag too";
+            assert lib.assertMsg (tokenWarnings == []) "an agent with a join token must not warn: ${lib.concatStringsSep "; " tokenWarnings}";
+              pkgs.runCommand "nixos-modules-k3s-agent-token" {} "touch $out";
           # Requires= would let a tailscaled restart stop k3s and leave it stopped.
           k3s-soft-dependencies = let
             k3s = fixture.config.systemd.services.k3s;
