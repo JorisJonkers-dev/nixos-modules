@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.5.3](https://github.com/JorisJonkers-dev/nixos-modules/compare/v0.5.2...v0.5.3) (2026-12-30)
+
+
+### Bug Fixes
+
+* **ci:** cancel superseded runs and skip label events ([#36](https://github.com/JorisJonkers-dev/nixos-modules/issues/36)) ([73097cf](https://github.com/JorisJonkers-dev/nixos-modules/commit/73097cfcb4b84ab7e1384fdb80f51fcce7ec52b1))
+
 ## [0.5.2](https://github.com/JorisJonkers-dev/nixos-modules/compare/v0.5.1...v0.5.2) (2026-12-11)
 
 
